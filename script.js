@@ -563,9 +563,6 @@
     document.querySelectorAll('dialog').forEach((d) => d.addEventListener('click', (e) => {
       if (e.target === d || e.target.closest('[data-close]')) d.close();
     }));
-    $('contactBody').innerHTML = SITE.contactEmail
-      ? `<p>Questions or corrections? Email <a href="mailto:${esc(SITE.contactEmail)}">${esc(SITE.contactEmail)}</a>.</p>`
-      : '<p>A contact address has not been published yet.</p>';
     if (SITE.socials.length) {
       $('socials').hidden = false;
       $('socials').innerHTML = SITE.socials.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.label)}</a></li>`).join('');
