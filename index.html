@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://api.frankfurter.dev; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>CurrenXchange — Currency Converter, Exchange Rates &amp; History</title>
+  <meta name="description" content="Convert between world currencies with CurrenXchange. Check the latest reference exchange rates, compare popular pairs and view historical movements.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CurrenXchange — Currency Conversion Made Simple">
+  <meta property="og:description" content="Latest reference exchange rates, a fast currency converter and historical charts.">
+  <meta name="theme-color" content="#102A56">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://api.frankfurter.dev" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="js/theme.js"></script>
+  <script src="vendor/chart.umd.min.js" defer></script>
+  <script src="js/currency-data.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/picker.js" defer></script>
+  <script src="script.js" defer></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"CurrenXchange","applicationCategory":"FinanceApplication","operatingSystem":"Any","description":"Currency converter with reference exchange rates and historical charts."}</script>
+</head>
+<body>
+  <a class="skip" href="#converter">Skip to the currency converter</a>
+
+  <svg xmlns="http://www.w3.org/2000/svg" hidden>
+    <symbol id="i-logo" viewBox="0 0 40 40">
+      <rect width="40" height="40" rx="11" fill="#1257D6"/>
+      <path d="M11 13h4l14 14M29 27v-6M29 27h-6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M11 27h4L29 13M29 13v6M29 13h-6" fill="none" stroke="#8FD9BC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.500 17.500 5 19"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.500v.5"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 3 3 5-6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+
+  <header class="nav" id="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#home"><svg width="36" height="36" aria-hidden="true"><use href="#i-logo"/></svg><span>Curren<b>X</b>change</span></a>
+      <nav id="menu" class="menu" aria-label="Main">
+        <a href="#converter">Currency Converter</a>
+        <a href="#rates">Exchange Rates</a>
+        <a href="#history">Historical Rates</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Switch colour theme">
+          <svg class="ico sun" aria-hidden="true"><use href="#i-sun"/></svg>
+          <svg class="ico moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        </button>
+        <button class="btn btn-primary btn-sm get-started" id="getStarted" type="button">Get Started</button>
+        <button class="icon-btn burger" id="menuBtn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="menu">
+          <svg class="ico" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <noscript><p class="noscript">CurrenXchange needs JavaScript to fetch exchange rates.</p></noscript>
+
+    <section class="hero" aria-labelledby="heroTitle">
+      <svg class="hero-globe" viewBox="0 0 600 600" aria-hidden="true">
+        <g fill="none" stroke="currentColor">
+          <circle cx="300" cy="300" r="280"/>
+          <ellipse cx="300" cy="300" rx="200" ry="280"/><ellipse cx="300" cy="300" rx="100" ry="280"/><path d="M300 20v560M20 300h560"/>
+          <ellipse cx="300" cy="300" rx="280" ry="95"/><ellipse cx="300" cy="300" rx="280" ry="195"/>
+        </g>
+        <g fill="none" stroke="#5FD3A8" stroke-width="2" stroke-dasharray="4 9" class="arcs">
+          <path d="M105 205Q260 40 455 170"/><path d="M140 420Q330 250 520 340"/><path d="M105 205Q90 330 140 420"/>
+        </g>
+        <g fill="#8FB8FF"><circle cx="105" cy="205" r="6"/><circle cx="455" cy="170" r="6"/><circle cx="140" cy="420" r="6"/><circle cx="520" cy="340" r="6"/></g>
+      </svg>
+      <div class="wrap hero-copy">
+        <p class="live" id="heroRate" aria-live="polite"><span class="dot"></span><span>Fetching the latest rate…</span></p>
+        <h1 id="heroTitle">Currency Conversion <span>Made Simple.</span></h1>
+        <p class="lead">Convert currencies effortlessly with reliable exchange rates. Explore global currencies, compare exchange values, and stay informed about international currency movements.</p>
+      </div>
+    </section>
+
+    <section class="converter-section" id="converter" aria-labelledby="convTitle">
+      <div class="wrap">
+        <form class="card converter" id="convForm" novalidate>
+          <header class="card-head">
+            <div>
+              <h2 id="convTitle">Currency Converter</h2>
+              <p>Convert between international currencies using the latest available exchange rates.</p>
+            </div>
+            <span class="badge" id="freshness" data-state="loading">Loading rates</span>
+          </header>
+
+          <div class="boxes">
+            <div class="box">
+              <span class="box-kicker">You Send</span>
+              <button type="button" class="select" id="fromBtn" aria-haspopup="dialog" aria-expanded="false"></button>
+              <label for="amount">Amount</label>
+              <div class="amount"><span class="sym" id="fromSym"></span><input id="amount" type="text" inputmode="decimal" autocomplete="off" value="1,000.00" aria-describedby="amountError"></div>
+              <p class="field-error" id="amountError" role="alert"></p>
+            </div>
+
+            <button type="button" class="swap" id="swapBtn" aria-label="Swap currencies" title="Swap currencies">
+              <svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg>
+            </button>
+
+            <div class="box box-receive">
+              <span class="box-kicker">You Receive</span>
+              <button type="button" class="select" id="toBtn" aria-haspopup="dialog" aria-expanded="false"></button>
+              <span class="label" id="resultLabel">Converted Amount</span>
+              <div class="amount"><span class="sym" id="toSym"></span><output id="result" aria-labelledby="resultLabel" for="amount">—</output></div>
+            </div>
+          </div>
+
+          <div class="alert" id="convError" role="alert" hidden><span></span><button type="button" class="btn btn-ghost btn-sm" id="retryBtn">Try again</button></div>
+
+          <div class="summary">
+            <div class="summary-main">
+              <p class="sentence" id="sentence" aria-live="polite">&nbsp;</p>
+              <p class="unit" id="unitRate">Loading exchange rate…</p>
+              <p class="inverse" id="inverseRate">&nbsp;</p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" id="convertBtn">Convert Currency</button>
+          </div>
+
+          <dl class="stats">
+            <div><dt>Current exchange rate</dt><dd id="sRate">—</dd></div>
+            <div><dt>24-hour movement</dt><dd id="sMove">—</dd><small id="sMoveNote">&nbsp;</small></div>
+            <div><dt>Last updated</dt><dd id="sUpdated">—</dd><small id="sChecked">&nbsp;</small></div>
+            <div><dt>Rate source</dt><dd><a href="https://frankfurter.dev" target="_blank" rel="noopener noreferrer">Frankfurter</a></dd><small>Blended central-bank data</small></div>
+          </dl>
+
+          <p class="disclaimer"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>Exchange rates are indicative mid-market rates and may differ from the rates offered by banks and financial institutions.</p>
+        </form>
+      </div>
+    </section>
+
+    <section class="section" id="rates" aria-labelledby="ratesTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Market overview</p>
+          <h2 id="ratesTitle">Explore Global Exchange Rates</h2>
+          <p>Frequently watched pairs with their change since the previous published rate. Select a column heading to sort.</p>
+        </div>
+        <div class="card table-card">
+          <div class="sort-mobile">
+            <label for="sortSelect">Sort by</label>
+            <select id="sortSelect">
+              <option value="default">Default order</option>
+              <option value="name:1">Currency name (A–Z)</option>
+              <option value="name:-1">Currency name (Z–A)</option>
+              <option value="rate:-1">Rate (high to low)</option>
+              <option value="rate:1">Rate (low to high)</option>
+              <option value="move:-1">Movement (best first)</option>
+              <option value="move:1">Movement (worst first)</option>
+            </select>
+          </div>
+          <table class="rates">
+            <caption class="sr-only">Exchange rates for popular currency pairs</caption>
+            <thead>
+              <tr>
+                <th scope="col" data-key="name"><button type="button">Currency pair</button></th>
+                <th scope="col" data-key="rate" class="num"><button type="button">Exchange rate</button></th>
+                <th scope="col" data-key="move" class="num"><button type="button">24h change</button></th>
+                <th scope="col" class="num">Last updated</th>
+              </tr>
+            </thead>
+            <tbody id="ratesBody"></tbody>
+          </table>
+          <p class="table-note" id="ratesNote" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="history" aria-labelledby="histTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Historical rates</p>
+          <h2 id="histTitle">Track Currency Performance</h2>
+          <p>Choose two currencies and a period to see how the rate has moved.</p>
+        </div>
+        <div class="card history-card">
+          <div class="history-controls">
+            <div class="pair-pickers">
+              <div><span class="label">Base currency</span><button type="button" class="select select-sm" id="hBaseBtn" aria-haspopup="dialog" aria-expanded="false"></button></div>
+              <button type="button" class="swap swap-sm" id="hSwapBtn" aria-label="Swap chart currencies" title="Swap"><svg class="ico" aria-hidden="true"><use href="#i-swap"/></svg></button>
+              <div><span class="label">Target currency</span><button type="button" class="select select-sm" id="hQuoteBtn" aria-haspopup="dialog" aria-expanded="false"></button></div>
+            </div>
+            <div class="periods" id="periods" role="group" aria-label="Chart period">
+              <button type="button" data-p="24h" aria-pressed="false">24 Hours</button>
+              <button type="button" data-p="7d" aria-pressed="false">7 Days</button>
+              <button type="button" data-p="30d" aria-pressed="true">30 Days</button>
+              <button type="button" data-p="90d" aria-pressed="false">90 Days</button>
+              <button type="button" data-p="6m" aria-pressed="false">6 Months</button>
+              <button type="button" data-p="1y" aria-pressed="false">1 Year</button>
+              <button type="button" data-p="5y" aria-pressed="false">5 Years</button>
+            </div>
+          </div>
+          <div class="history-summary" aria-live="polite">
+            <div><p class="h-pair" id="hPair">&nbsp;</p><p class="h-value"><span id="hValue">—</span> <span class="chip" id="hChange"></span></p></div>
+            <dl class="h-stats">
+              <div><dt>High</dt><dd id="hHigh">—</dd></div>
+              <div><dt>Low</dt><dd id="hLow">—</dd></div>
+              <div><dt>Average</dt><dd id="hAvg">—</dd></div>
+            </dl>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart" role="img" aria-label="Historical exchange rate line chart"></canvas>
+            <div class="chart-state" id="chartState">Loading history…</div>
+          </div>
+          <p class="table-note" id="hNote"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="popular" aria-labelledby="popTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Quick convert</p>
+          <h2 id="popTitle">Popular Currency Conversions</h2>
+          <p>Select a pair to load it into the converter.</p>
+        </div>
+        <div class="pair-grid" id="pairGrid"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="currencies" aria-labelledby="dirTitle">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow">Currency directory</p>
+          <h2 id="dirTitle">Discover World Currencies</h2>
+          <p id="dirCount">Every currency supported by our data source.</p>
+        </div>
+        <div class="search dir-search">
+          <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="dirSearch" placeholder="Search by currency, code or country" aria-label="Search the currency directory" autocomplete="off">
+        </div>
+        <ul class="dir-grid" id="dirGrid"></ul>
+        <p class="empty" id="dirEmpty" hidden>No currency matches that search.</p>
+        <div class="center"><button type="button" class="btn btn-ghost" id="dirMore" hidden>Show all currencies</button></div>
+      </div>
+    </section>
+
+    <section class="section" id="about" aria-labelledby="aboutTitle">
+      <div class="wrap about">
+        <div>
+          <p class="eyebrow">About CurrenXchange</p>
+          <h2 id="aboutTitle">Making Global Currency Conversion Easier.</h2>
+          <p>CurrenXchange provides a simple and convenient way to explore international currencies and understand exchange-rate movements. Whether you're travelling, shopping internationally, studying foreign markets, or handling international business, our currency conversion tools help you make informed currency comparisons.</p>
+        </div>
+        <ul class="features">
+          <li><svg class="ico" aria-hidden="true"><use href="#i-globe"/></svg><div><h3>Worldwide coverage</h3><p>Major and less commonly traded currencies, searchable by name, code or country.</p></div></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg><div><h3>Dated rates</h3><p>Every figure shows the date it was published and when it was last checked.</p></div></li>
+          <li><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><div><h3>Long-term history</h3><p>Compare movements from one day to five years.</p></div></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer" id="footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="#home"><svg width="36" height="36" aria-hidden="true"><use href="#i-logo"/></svg><span>Curren<b>X</b>change</span></a>
+        <p>Currency conversion, reference exchange rates and historical movements in one place.</p>
+        <ul class="socials" id="socials" hidden></ul>
+      </div>
+      <nav aria-label="Quick links">
+        <h2>Quick links</h2>
+        <a href="#home">Home</a>
+        <a href="#converter">Currency Converter</a>
+        <a href="#rates">Exchange Rates</a>
+        <a href="#history">Historical Rates</a>
+        <a href="#about">About Us</a>
+      </nav>
+      <nav aria-label="Useful information">
+        <h2>Useful information</h2>
+        <a href="#currencies">Supported Currencies</a>
+        <button type="button" data-dialog="d-rates">Exchange Rate Information</button>
+        <button type="button" data-dialog="d-privacy">Privacy Policy</button>
+        <button type="button" data-dialog="d-terms">Terms of Use</button>
+        <button type="button" data-dialog="d-contact">Contact</button>
+      </nav>
+    </div>
+    <div class="wrap footer-bottom">
+      <p>© <span id="year">2026</span> CurrenXchange. All rights reserved.</p>
+      <p>Rates by <a href="https://frankfurter.dev" target="_blank" rel="noopener noreferrer">Frankfurter</a></p>
+    </div>
+  </footer>
+
+  <dialog id="d-rates" class="info" aria-labelledby="d-rates-t">
+    <header><h2 id="d-rates-t">Exchange Rate Information</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button></header>
+    <p>Rates come from the <a href="https://frankfurter.dev" target="_blank" rel="noopener noreferrer">Frankfurter API</a>, which blends reference rates published by central banks and other official sources.</p>
+    <p>They are daily reference rates, not live trading prices. A day's figure can be revised as more sources publish. The "24-hour" movement compares the latest published rate with the one before it, which may span a weekend or holiday.</p>
+    <p>The page keeps recent responses in your browser for up to 15 minutes (one hour for history). If the service cannot be reached, a saved copy is shown and clearly marked.</p>
+  </dialog>
+  <dialog id="d-privacy" class="info" aria-labelledby="d-privacy-t">
+    <header><h2 id="d-privacy-t">Privacy Policy</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button></header>
+    <p>CurrenXchange has no accounts, advertising or analytics, and sets no cookies.</p>
+    <p>Your browser's local storage keeps your theme, last selected currencies and recently downloaded rates. Clearing site data removes them. Amounts you type are not stored or sent anywhere.</p>
+    <p>To show rates, your browser contacts api.frankfurter.dev, which receives your IP address and the currency codes requested. The company hosting this website may also keep standard server logs.</p>
+  </dialog>
+  <dialog id="d-terms" class="info" aria-labelledby="d-terms-t">
+    <header><h2 id="d-terms-t">Terms of Use</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button></header>
+    <p>CurrenXchange is provided for general information only. It does not transfer money, sell currency or give financial advice.</p>
+    <p>Rates are indicative, may be delayed, incomplete or revised, and come with no warranty. Confirm the rate and fees with your bank or provider before acting. Do not rely on this site for contracts, accounting or tax.</p>
+  </dialog>
+  <dialog id="d-contact" class="info" aria-labelledby="d-contact-t">
+    <header><h2 id="d-contact-t">Contact</h2><button type="button" class="icon-btn" data-close aria-label="Close"><svg class="ico"><use href="#i-close"/></svg></button></header>
+    <div id="contactBody"></div>
+  </dialog>
+
+  <div class="picker-backdrop" id="pickerBackdrop" hidden></div>
+  <div class="picker" id="picker" role="dialog" aria-modal="true" aria-labelledby="pickerTitle" hidden>
+    <div class="picker-head"><h2 id="pickerTitle">Select currency</h2><button type="button" class="icon-btn" id="pickerClose" aria-label="Close currency list"><svg class="ico"><use href="#i-close"/></svg></button></div>
+    <div class="search">
+      <svg class="ico" aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="text" id="pickerSearch" role="combobox" aria-expanded="true" aria-controls="pickerList" aria-autocomplete="list" placeholder="Currency, code or country" aria-label="Search currencies" autocomplete="off" spellcheck="false">
+    </div>
+    <ul id="pickerList" role="listbox" aria-label="Currencies"></ul>
+  </div>
+</body>
+</html>
