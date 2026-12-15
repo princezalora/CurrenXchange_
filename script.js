@@ -22,7 +22,7 @@
   const savedPair = (store.get('pair') || '').split('/');
   const state = {
     from: /^[A-Z]{3}$/.test(savedPair[0]) ? savedPair[0] : 'USD',
-    to: /^[A-Z]{3}$/.test(savedPair[1]) ? savedPair[1] : 'GBP',
+    to: /^[A-Z]{3}$/.test(savedPair[1]) ? savedPair[1] : 'EUR',
     quote: null,            // { rate, date, prev, prevDate, fetchedAt, origin }
     hBase: 'USD', hQuote: 'GBP', period: '30d',
     rows: [], sort: { key: null, dir: 1 }, dirAll: false,
@@ -89,7 +89,7 @@
   }
 
   /* ================= Converter ================= */
-  let seq = 0;
+  let seq = 0, amountValidationError = '', rateError = '';
 
   function parseAmount() {
     const raw = $('amount').value.replace(/[,\s]/g, '');
@@ -118,8 +118,9 @@
   function renderResult() {
     const amt = parseAmount();
     const q = state.quote;
-    $('amountError').textContent = amt.error || '';
+    amountValidationError = amt.error || '';
     $('amount').setAttribute('aria-invalid', String(Boolean(amt.error)));
+    updateError();
     if (!q || amt.error) {
       $('result').textContent = '—';
       $('sentence').innerHTML = '&nbsp;';
@@ -140,7 +141,8 @@
       $('sMoveNote').innerHTML = $('sChecked').innerHTML = $('inverseRate').innerHTML = '&nbsp;';
       return;
     }
-    $('unitRate').textContent = `1 ${from} = ${fmtRate(q.rate)} ${to}`;
+    const headlineRate = nf({ minimumFractionDigits: 2, maximumSignificantDigits: 7 }).format(q.rate);
+    $('unitRate').textContent = `${nf({ minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(1)} ${from} = ${headlineRate} ${to}`;
     $('inverseRate').textContent = `1 ${to} = ${fmtRate(1 / q.rate)} ${from}`;
     $('sRate').textContent = `${fmtRate(q.rate)} ${to}`;
     $('sMove').innerHTML = moveHTML(pct(q.rate, q.prev));
@@ -149,25 +151,18 @@
       : (q.origin === 'identity' ? 'Same currency' : 'No earlier rate to compare');
     $('sUpdated').textContent = fmtDate(q.date);
     $('sChecked').textContent = `Rate date · checked ${fmtStamp(q.fetchedAt)}`;
-    badge(q);
-  }
-
-  function badge(q) {
-    const el = $('freshness');
-    const map = {
-      network: ['fresh', 'Latest daily rate'],
-      cache: ['cached', `Cached · ${fmtStamp(q.fetchedAt)}`],
-      stale: ['stale', `Saved copy · ${fmtStamp(q.fetchedAt)}`],
-      identity: ['cached', 'Same currency'],
-    };
-    const [s, text] = map[q.origin];
-    el.dataset.state = s;
-    el.textContent = text;
   }
 
   function showError(msg) {
-    $('convError').hidden = !msg;
-    $('convError').querySelector('span').textContent = msg || '';
+    rateError = msg || '';
+    updateError();
+  }
+
+  function updateError() {
+    const messages = [amountValidationError, rateError].filter(Boolean);
+    $('convError').hidden = !messages.length;
+    $('convError').querySelector('span').textContent = messages.join(' ');
+    $('retryBtn').hidden = !rateError;
   }
 
   async function loadQuote(force) {
@@ -188,14 +183,12 @@
       state.quote = null;
       renderQuote();
       $('unitRate').textContent = 'Rate unavailable';
-      $('freshness').dataset.state = 'stale';
-      $('freshness').textContent = 'Unavailable';
       showError(err.message);
     } finally {
       if (id === seq) {
         $('convForm').classList.remove('loading');
         $('convertBtn').disabled = false;
-        $('convertBtn').textContent = 'Convert Currency';
+        $('convertBtn').textContent = 'Convert';
       }
     }
   }
@@ -211,18 +204,39 @@
 
   function initConverter() {
     const input = $('amount');
-    input.addEventListener('input', renderResult);
-    input.addEventListener('focus', () => { input.value = input.value.replace(/,/g, ''); input.select(); });
+    const fitAmountInput = () => {
+      const digits = (input.value.match(/\d/g) || []).length;
+      const otherChars = input.value.length - digits;
+      input.style.width = `${Math.max(2.8, digits * 0.86 + otherChars * 0.4 + 0.1)}ch`;
+    };
+    fitAmountInput();
+    input.addEventListener('input', () => {
+      fitAmountInput();
+      renderResult();
+    });
+    input.addEventListener('focus', () => {
+      input.value = input.value.replace(/,/g, '');
+      fitAmountInput();
+      input.select();
+    });
     input.addEventListener('blur', () => {
       const a = parseAmount();
       if (!a.error) input.value = nf({ minimumFractionDigits: 2, maximumFractionDigits: 8 }).format(a.value);
+      fitAmountInput();
     });
     $('fromBtn').addEventListener('click', (e) => Picker.open(e.currentTarget, state.from, (c) => setPair(c, state.to)));
     $('toBtn').addEventListener('click', (e) => Picker.open(e.currentTarget, state.to, (c) => setPair(state.from, c)));
     let turns = 0;
-    $('swapBtn').addEventListener('click', () => {
+    const swap = $('swapBtn');
+    swap.addEventListener('animationend', (e) => {
+      if (e.animationName === 'swap-3d') swap.classList.remove('is-swapping');
+    });
+    swap.addEventListener('click', () => {
       turns += 1;
-      $('swapBtn').style.setProperty('--turn', turns * 180 + 'deg');
+      swap.style.setProperty('--turn', turns * 180 + 'deg');
+      swap.classList.remove('is-swapping');
+      void swap.offsetWidth;
+      swap.classList.add('is-swapping');
       document.querySelectorAll('.box .select').forEach((b) => { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); });
       setPair(state.to, state.from); // the reverse rate is requested from the API, not just 1/rate
     });
@@ -263,13 +277,6 @@
     });
     renderTable(failure);
     renderCards(quotes);
-    renderHeroRate(quotes['USD/EUR']);
-  }
-
-  function renderHeroRate(q) {
-    const el = $('heroRate');
-    el.dataset.state = !q ? 'stale' : q.origin === 'stale' ? 'stale' : 'fresh';
-    el.lastElementChild.textContent = q ? `1 USD = ${fmtRate(q.rate)} EUR · ${q.origin === 'stale' ? 'saved rate from' : 'published'} ${fmtDate(q.date, { day: 'numeric', month: 'short' })}` : 'Latest rate unavailable';
   }
 
   function renderTable(failure) {
@@ -547,8 +554,6 @@
       store.set('theme', next);
       drawChart();
     });
-    $('getStarted').addEventListener('click', () => goToConverter(true));
-
     const links = [...menu.querySelectorAll('a')];
     const spy = () => {
       let current = null;
@@ -585,9 +590,6 @@
     } catch (err) {
       showError(err.message);
       $('unitRate').textContent = 'Rate unavailable';
-      $('freshness').dataset.state = 'stale';
-      $('freshness').textContent = 'Unavailable';
-      renderHeroRate(null);
       chartState('Currency data could not be loaded. Use "Try again" in the converter.');
       $('ratesNote').textContent = err.message;
       $('dirCount').textContent = 'The currency list could not be loaded.';
